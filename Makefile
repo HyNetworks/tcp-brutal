@@ -13,11 +13,13 @@ brutal-objs     := brutal_cc.o brutal_sockopt.o brutal_rules.o
 
 ccflags-y := -std=gnu99
 
-# Kernels with the BBRv3 patchset (XanMod and others) replace the min_tso_segs
-# hook with tso_segs(sk, mss_now), which returns the burst size instead of a
-# floor. No version macro covers it, so look at the headers being built against.
+# Mainline since 7.4, and older kernels with the BBRv3 patchset (XanMod,
+# pf-kernel and others), replace the min_tso_segs hook with tso_segs(sk, mss_now),
+# which returns the burst size instead of a floor. No version macro covers the
+# patched kernels, and mss_now is unsigned int in some and u32 in others, so look
+# at the headers being built against and accept either type.
 TCP_H := $(or $(srctree),$(KERNEL_DIR))/include/net/tcp.h
-ifneq ($(shell grep -Eq '\(\*tso_segs\)\(struct sock \*sk, unsigned int mss_now\)' $(TCP_H) 2>/dev/null && echo y),)
+ifneq ($(shell grep -Eq '\(\*tso_segs\)\(struct sock \*sk, [a-z0-9_ ]+ mss_now\)' $(TCP_H) 2>/dev/null && echo y),)
 ccflags-y += -DBRUTAL_HAVE_TSO_SEGS
 endif
 

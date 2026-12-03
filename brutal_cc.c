@@ -157,9 +157,9 @@ static void brutal_group_reserve(struct sock *sk)
 }
 
 #ifdef BRUTAL_HAVE_TSO_SEGS
-// Kernels with the BBRv3 patchset (XanMod and others): tso_segs replaces
-// tcp_tso_autosize, so the return value is the burst size, not a floor.
-static u32 brutal_tso_segs(struct sock *sk, unsigned int mss_now)
+// Linux 7.4+ and kernels with the BBRv3 patchset (XanMod, pf-kernel and others):
+// tso_segs replaces tcp_tso_autosize, so the return value is the burst size, not a floor.
+static u32 brutal_tso_segs(struct sock *sk, u32 mss_now)
 {
     brutal_group_reserve(sk);
     return brutal_tso_segs_estimate(sk, READ_ONCE(sk->sk_pacing_rate), mss_now);
